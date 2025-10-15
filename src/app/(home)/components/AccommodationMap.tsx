@@ -35,6 +35,7 @@ export default function AccommodationMap({ homes }: AccomidationMapProps) {
           posix={mapData.posix}
           zoom={mapData.zoom}
           isActive={false}
+          withPolygonDrawer={false}
         />
       </Trigger>
       <Portal>
@@ -44,7 +45,12 @@ export default function AccommodationMap({ homes }: AccomidationMapProps) {
                      bg-white p-10 z-20"
         >
           <Title className="sr-only">Map Preview</Title>
-          <MapPreview posix={mapData.posix} zoom={mapData.zoom} homes={homes} />
+          <MapPreview
+            posix={mapData.posix}
+            zoom={mapData.zoom}
+            homes={homes}
+            withPolygonDrawer={true}
+          />
         </Content>
       </Portal>
     </Root>

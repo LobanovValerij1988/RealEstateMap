@@ -4,9 +4,12 @@ import { MapContainer, TileLayer, Marker } from "react-leaflet";
 import { LatLngExpression, Icon, divIcon } from "leaflet";
 import { Home } from "@/types/home";
 import MarkerClusterGroup from "react-leaflet-cluster";
-import MarkerCluster from "leaflet.markercluster";
+import L from "leaflet";
+import { useState } from "react";
+import * as turf from "@turf/turf";
+import { Feature, Polygon, GeoJsonProperties } from "geojson";
+import PolygonDrawer from "./PolygonDrawer";
 
-import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster";
 import "react-leaflet-cluster/dist/assets/MarkerCluster.css";
 import "react-leaflet-cluster/dist/assets/MarkerCluster.Default.css";
@@ -16,6 +19,7 @@ export interface MapProps {
   homes?: Home[];
   zoom?: number;
   isActive?: boolean;
+  withPolygonDrawer?: boolean;
 }
 
 const customMarker = new Icon({
@@ -23,13 +27,46 @@ const customMarker = new Icon({
   iconSize: [16, 16],
 });
 
-export default function Map(Map: MapProps) {
-  const { zoom = 19, isActive = true, homes = [], posix } = Map;
+export default function Map({
+  zoom = 19,
+  isActive = true,
+  homes = [],
+  posix,
+  withPolygonDrawer = true,
+}: MapProps) {
+  const [homesAppeared, setHomesAppeared] = useState(homes);
+  const [polygons, setPolygons] = useState<
+    Feature<Polygon, GeoJsonProperties>[]
+  >([]);
+
+  const onPolygonCreated = (e: any) => {
+    const layer = e.layer;
+    if (layer instanceof L.Polygon) {
+      const polygonCoords = layer.getLatLngs() as L.LatLng[][];
+      const coords = polygonCoords[0].map((p) => [p.lng, p.lat]);
+      if (
+        coords.length > 1 &&
+        (coords[0][0] !== coords[coords.length - 1][0] ||
+          coords[0][1] !== coords[coords.length - 1][1])
+      ) {
+        coords.push(coords[0]);
+      }
+      const polygon = turf.polygon([coords.map((p) => [p[0], p[1]])]);
+      setPolygons((prev) => [...prev, polygon]);
+      const filteredHomes = homes.filter((home) =>
+        [...polygons, polygon].some((poly) =>
+          turf.booleanPointInPolygon(turf.point([home.lng, home.lat]), poly)
+        )
+      );
+      setHomesAppeared(filteredHomes);
+    }
+  };
+
   return (
     <MapContainer
       center={posix}
       zoom={zoom}
-      scrollWheelZoom={false}
+      scrollWheelZoom={isActive}
       dragging={isActive}
       doubleClickZoom={isActive}
       zoomControl={isActive}
@@ -42,6 +79,9 @@ export default function Map(Map: MapProps) {
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
+      {withPolygonDrawer && (
+        <PolygonDrawer onPolygonCreated={onPolygonCreated} />
+      )}
       <MarkerClusterGroup
         //@ts-ignore
         iconCreateFunction={(cluster: any_) => {
@@ -53,7 +93,7 @@ export default function Map(Map: MapProps) {
           });
         }}
       >
-        {homes.map((home, index) => {
+        {homesAppeared.map((home, index) => {
           return (
             <Marker
               key={index}
