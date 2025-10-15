@@ -12,7 +12,7 @@ export default function Page() {
         <h1 className="text-3xl font-bold text-gray-900">
           Expert Frontend Interview Task
         </h1>
-        <AccommodationMap />
+        <AccommodationMap homes={homes} />
       </div>
 
       <div className="w-full h-[calc(100%-56px)] flex flex-col">

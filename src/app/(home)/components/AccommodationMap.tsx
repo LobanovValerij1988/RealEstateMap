@@ -1,3 +1,5 @@
+"use client";
+import { useEffect, useState } from "react";
 import {
   Root,
   Trigger,
@@ -8,13 +10,24 @@ import {
 } from "@radix-ui/react-dialog";
 import MapPreview from "./MapPreview";
 import { LatLngExpression, LatLngTuple } from "leaflet";
+import { Home } from "@/types/home";
 
 const mapData = {
   posix: [59.9139, 10.7522] as LatLngExpression | LatLngTuple,
   zoom: 9,
 };
+export interface AccomidationMapProps {
+  homes: Home[];
+}
 
-export default function AccommodationMap() {
+export default function AccommodationMap({ homes }: AccomidationMapProps) {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  if (!isClient) return null;
   return (
     <Root>
       <Trigger className="w-60 h-60 z-0 pointer-cursor">
@@ -31,7 +44,7 @@ export default function AccommodationMap() {
                      bg-white p-10 z-20"
         >
           <Title className="sr-only">Map Preview</Title>
-          <MapPreview posix={mapData.posix} zoom={mapData.zoom} />
+          <MapPreview posix={mapData.posix} zoom={mapData.zoom} homes={homes} />
         </Content>
       </Portal>
     </Root>
