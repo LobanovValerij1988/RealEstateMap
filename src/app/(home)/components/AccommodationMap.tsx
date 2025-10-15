@@ -8,9 +8,11 @@ import {
   Title,
   Overlay,
 } from "@radix-ui/react-dialog";
-import MapPreview from "./MapPreview";
 import { LatLngExpression, LatLngTuple } from "leaflet";
 import { Home } from "@/types/home";
+import { useHomesContext } from "../context/homesContext";
+import MapPreview from "./MapPreview";
+import homesData from "@/../public/1000_homes.json";
 
 const mapData = {
   posix: [59.9139, 10.7522] as LatLngExpression | LatLngTuple,
@@ -20,16 +22,27 @@ export interface AccomidationMapProps {
   homes: Home[];
 }
 
-export default function AccommodationMap({ homes }: AccomidationMapProps) {
+export default function AccommodationMap() {
   const [isClient, setIsClient] = useState(false);
-
+  const allHomes = homesData as Home[];
+  const { setHomes } = useHomesContext();
+  const [homesAppeared, setHomesAppeared] = useState(allHomes);
   useEffect(() => {
     setIsClient(true);
   }, []);
 
   if (!isClient) return null;
+
+  const onOpenChange = (e: boolean) => {
+    if (!e) {
+      setHomes(homesAppeared);
+    } else {
+      setHomesAppeared(allHomes);
+    }
+  };
+
   return (
-    <Root>
+    <Root onOpenChange={onOpenChange}>
       <Trigger className="w-60 h-60 z-0 pointer-cursor">
         <MapPreview
           posix={mapData.posix}
@@ -48,7 +61,9 @@ export default function AccommodationMap({ homes }: AccomidationMapProps) {
           <MapPreview
             posix={mapData.posix}
             zoom={mapData.zoom}
-            homes={homes}
+            homesAppeared={homesAppeared}
+            setHomesAppeared={setHomesAppeared}
+            isActive={true}
             withPolygonDrawer={true}
           />
         </Content>

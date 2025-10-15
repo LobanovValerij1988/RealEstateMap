@@ -9,6 +9,7 @@ import { useState } from "react";
 import * as turf from "@turf/turf";
 import { Feature, Polygon, GeoJsonProperties } from "geojson";
 import PolygonDrawer from "./PolygonDrawer";
+import homesData from "@/../public/1000_homes.json";
 
 import "leaflet.markercluster";
 import "react-leaflet-cluster/dist/assets/MarkerCluster.css";
@@ -16,7 +17,8 @@ import "react-leaflet-cluster/dist/assets/MarkerCluster.Default.css";
 
 export interface MapProps {
   posix: LatLngExpression;
-  homes?: Home[];
+  homesAppeared?: Home[];
+  setHomesAppeared?: (homes: Home[]) => void;
   zoom?: number;
   isActive?: boolean;
   withPolygonDrawer?: boolean;
@@ -30,11 +32,12 @@ const customMarker = new Icon({
 export default function Map({
   zoom = 19,
   isActive = true,
-  homes = [],
+  homesAppeared = [],
+  setHomesAppeared = () => {},
   posix,
   withPolygonDrawer = true,
 }: MapProps) {
-  const [homesAppeared, setHomesAppeared] = useState(homes);
+  const allHomes = homesData as Home[];
   const [polygons, setPolygons] = useState<
     Feature<Polygon, GeoJsonProperties>[]
   >([]);
@@ -53,7 +56,7 @@ export default function Map({
       }
       const polygon = turf.polygon([coords.map((p) => [p[0], p[1]])]);
       setPolygons((prev) => [...prev, polygon]);
-      const filteredHomes = homes.filter((home) =>
+      const filteredHomes = allHomes.filter((home) =>
         [...polygons, polygon].some((poly) =>
           turf.booleanPointInPolygon(turf.point([home.lng, home.lat]), poly)
         )

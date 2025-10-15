@@ -8,6 +8,7 @@ import {
   themeQuartz,
 } from "ag-grid-community";
 import { Home } from "@/types/home";
+import { useHomesContext } from "../context/homesContext";
 
 // Register AG Grid modules
 ModuleRegistry.registerModules([AllCommunityModule]);
@@ -16,7 +17,8 @@ interface HomeTableProps {
   homes: Home[];
 }
 
-export default function HomeTable({ homes }: HomeTableProps) {
+export default function HomeTable() {
+  const { homes } = useHomesContext();
   const columnDefs: ColDef<Home>[] = [
     {
       field: "id",
